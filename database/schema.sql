@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     verify_token  VARCHAR(64) NULL,          -- for email verification when mail is configured
     is_verified   TINYINT(1) NOT NULL DEFAULT 0,
+    news_optin    TINYINT(1) NOT NULL DEFAULT 0,  -- asked to receive future-event news
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -23,8 +24,8 @@ CREATE TABLE IF NOT EXISTS events (
     id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     title         VARCHAR(160) NOT NULL,
     event_date    DATE NOT NULL,
-    start_time    TIME NOT NULL,
-    end_time      TIME NOT NULL,
+    start_time    TIME NULL,                 -- NULL when an event has no set time
+    end_time      TIME NULL,
     price_cents   INT NOT NULL DEFAULT 0,    -- adult price; under-18 is always free
     venue_name    VARCHAR(160) NOT NULL DEFAULT 'TBD',
     venue_address VARCHAR(255) NOT NULL DEFAULT '',
@@ -110,3 +111,14 @@ WHERE NOT EXISTS (SELECT 1 FROM events WHERE title = 'Saturday Event' AND event_
 INSERT INTO events (title, event_date, start_time, end_time, price_cents, venue_name, venue_address, description)
 SELECT 'Sunday Brunch', '2027-06-06', '10:00', '12:00', 3500, 'TBD', '1235 Storrs Road, Mansfield, CT 06268', ''
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title = 'Sunday Brunch' AND event_date = '2027-06-06');
+
+-- Past events (2023 reunion) — shown on the Past Events page only.
+INSERT INTO events (title, event_date, start_time, end_time, price_cents, venue_name, venue_address, description)
+SELECT 'Friday Evening Cocktails', '2023-07-14', '18:00', '22:00', 2000, 'Hilltop Restaurant', '', '6pm - 10pm. There will be light appetizers and a cash bar.'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE title = 'Friday Evening Cocktails' AND event_date = '2023-07-14');
+INSERT INTO events (title, event_date, start_time, end_time, price_cents, venue_name, venue_address, description)
+SELECT 'Saturday Reunion at Holiday Hill', '2023-07-15', '14:00', '20:00', 3000, 'Holiday Hill', '', '2pm - 8pm. Includes dinner and desserts, and will also have a cash bar. No charge for children 12 and under.'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE title = 'Saturday Reunion at Holiday Hill' AND event_date = '2023-07-15');
+INSERT INTO events (title, event_date, start_time, end_time, price_cents, venue_name, venue_address, description)
+SELECT 'Sunday Mimosa Brunch', '2023-07-16', NULL, NULL, 2500, 'Hilltop Restaurant', '', 'This happens back at Hilltop. (If you opt for a different eatery, no need to register here!)'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE title = 'Sunday Mimosa Brunch' AND event_date = '2023-07-16');

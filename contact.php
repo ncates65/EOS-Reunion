@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Contact the Organizer — E. O. Smith Reunion';
+$pageTitle = 'Contact Us — E. O. Smith Reunion';
 require __DIR__ . '/inc/header.php';
 $cfg = config();
 $sent = false;
@@ -22,10 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<h1 class="page">Contact the organizer</h1>
-<p>Email us at <a href="mailto:<?= e($cfg['site_email']) ?>"><?= e($cfg['site_email']) ?></a>, or send a message here:</p>
+<h1 class="page">Contact us</h1>
+<p>Email us at <a href="mailto:<?= e($cfg['site_email']) ?>"><?= e($cfg['site_email']) ?></a>, or send a message from here:</p>
 <?php if ($sent): ?>
-  <div class="ok-msg">Message sent. The organizer will get back to you.</div>
+  <div class="ok-msg">Message sent. We'll get back to you within three days.</div>
 <?php else: ?>
   <?php if ($error): ?><div class="error"><?= e($error) ?></div><?php endif; ?>
   <form class="stack" method="post" action="contact.php">

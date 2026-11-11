@@ -1,4 +1,11 @@
 <?php
+require __DIR__ . '/inc/functions.php';
+start_session();
+// Past events are an account perk (see the create-account copy).
+if (!current_user() && !is_admin()) {
+    header('Location: login.php');
+    exit;
+}
 $pageTitle = 'Past Events — E. O. Smith Reunion';
 require __DIR__ . '/inc/header.php';
 $events = past_events();
@@ -11,9 +18,10 @@ $events = past_events();
     <?php foreach ($events as $ev): ?>
       <article class="card">
         <h3><?= e($ev['title']) ?></h3>
-        <div class="when"><?= e(fmt_date($ev['event_date'])) ?><br>
-          <?= e(fmt_time($ev['start_time'])) ?> – <?= e(fmt_time($ev['end_time'])) ?></div>
-        <p class="where"><?= e($ev['venue_name']) ?><br><?= e($ev['venue_address']) ?></p>
+        <div class="when"><?= e(when_line($ev)) ?></div>
+        <p class="where"><?= e(venue_display($ev)) ?></p>
+        <?php if (!empty($ev['description'])): ?><p class="desc"><?= e($ev['description']) ?></p><?php endif; ?>
+        <div class="price"><?= money((int) $ev['price_cents']) ?> <span class="muted" style="font-size:.85rem">per adult</span></div>
         <a class="btn btn-small" href="event.php?id=<?= (int) $ev['id'] ?>">Details</a>
       </article>
     <?php endforeach; ?>

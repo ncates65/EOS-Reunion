@@ -27,9 +27,22 @@ a { color: var(--maroon); }
   display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px; padding-top: 12px; padding-bottom: 12px;
 }
-.brand { color: #fff; text-decoration: none; font-size: 1.25rem; display: flex; gap: 8px; align-items: center; }
+.brand { color: #fff; text-decoration: none; font-size: 1.55rem; display: flex; gap: 10px; align-items: center; }
 .brand strong { color: var(--gold); }
+.brand-logo { height: 52px; width: auto; background: #fff; border-radius: 8px; padding: 2px; }
+.nav-toggle {
+  display: none; background: transparent; border: 1px solid rgba(255,255,255,.5);
+  color: #fff; font-size: 1.3rem; line-height: 1; border-radius: 8px; padding: 6px 12px; cursor: pointer; width: auto;
+}
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 700px) {
+  .brand { flex: 1 1 auto; font-size: 1.7rem; }
+  .brand-logo { height: 60px; }
+  .nav-toggle { display: block; }
+  .site-nav { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; }
+  .site-nav.open { display: flex; }
+  .site-nav a { padding: 10px; }
+}
 .site-nav a {
   color: #fff; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: .95rem;
 }
@@ -93,3 +106,15 @@ th { background: var(--gold-light); }
 
 .site-footer { border-top: 3px solid var(--gold); margin-top: 40px; padding: 20px 0 32px; color: var(--muted); font-size: .92rem; }
 h1.page { color: var(--maroon-dark); }
+
+/* v2 additions */
+.hero .steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; color: var(--ink); }
+.hero .steps strong { color: var(--maroon); }
+.badge-Paid { background: #cdeccd; color: var(--ok); }
+.badge-Payment-Pending { background: #ffe9b0; color: var(--warn); }
+.detail-nav { display: flex; justify-content: space-between; gap: 12px; margin: 20px 0 4px; font-weight: 600; }
+.venmo-qr { max-width: 220px; height: auto; display: block; margin: 10px 0; }
+button:disabled { opacity: .65; cursor: default; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 12px 0 24px; }
+.gallery-grid img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; display: block; }
+.confirm-head { color: var(--maroon-dark); }

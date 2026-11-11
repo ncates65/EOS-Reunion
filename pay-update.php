@@ -34,5 +34,11 @@ $upd->execute([
     $orderId,
 ]);
 
-header('Location: ' . ($user ? 'my-orders.php?saved=1' : 'register.php?done=' . $orderId));
+// Coming from the post-registration pay step, return there so the
+// saved state shows in context; from My Orders, return there.
+if (($_POST['from'] ?? '') === 'register') {
+    header('Location: register.php?done=' . $orderId . '&saved=1');
+} else {
+    header('Location: my-orders.php?saved=1');
+}
 exit;

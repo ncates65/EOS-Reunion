@@ -17,10 +17,10 @@ return [
     'mysql_user'   => 'your_database_user',
     'mysql_pass'   => 'your_database_password',
 
-    // Organizer's Venmo handle (e.g. '@EOS-Reunion'), shown at checkout so
-    // alumni know where to send payment. Leave empty to show the contact
-    // email instead. This is display text only — no Venmo integration.
-    'venmo_handle' => '',
+    // The committee's Venmo handle, shown at checkout so alumni know
+    // where to send payment. Leave empty to show the contact email
+    // instead. This is display text only — no Venmo integration.
+    'venmo_handle' => '@ncates360',
 
     'site_email'   => 'info@eos-reunion.org',
 ];

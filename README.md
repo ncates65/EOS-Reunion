@@ -84,7 +84,7 @@ Delete `data/eos.sqlite` to start over.
    not used in production.
 4. **Configure:** copy `config.sample.php` to `config.php` and set
    `db_driver` to `mysql` plus the database name/user/password from
-   step 1. Set `venmo_handle` to the organizer's Venmo handle so it
+   step 1. Set `venmo_handle` to the committee's Venmo handle so it
    shows at checkout. `config.php` is git-ignored — never commit it.
 5. **Create the first admin** (no default password exists): from a
    terminal with PHP, run
@@ -103,8 +103,8 @@ Delete `data/eos.sqlite` to start over.
   as Refunded (with a reason) so totals reconcile. 30-day refund policy.
 - **Email sending is not configured.** No confirmation emails are sent,
   and account email verification is token-ready but inactive: accounts
-  are created active, with the verification token stored and a TODO at
-  the top of `signup.php`. Wire up SMTP before relying on either.
+  are created active, with the verification token stored and a TODO in
+  `create_user_account()` in `inc/functions.php`. Wire up SMTP before relying on either.
 - **Bot protection** is a honeypot field on the signup/contact/
   registration forms — add a CAPTCHA service before public launch if
   spam appears (the old WordPress site attracted bot registrations).
@@ -117,3 +117,34 @@ only as `password_hash()` digests. All SQL uses PDO prepared
 statements; all output is escaped with `htmlspecialchars`; all forms
 carry CSRF tokens. Users can only ever see orders placed under their
 own email.
+
+## v2 changes (from the owner's review, Nov 10, 2026)
+
+- Header: Panthers logo (assets/EOS-logo.png), larger title, mobile
+  hamburger menu; navigation varies by role (guest / alumnus / admin,
+  with an Admin link for committee sessions).
+- Sign-up merged into the Log In page (login.php#create); signup.php
+  now redirects there. Registration can also create an account inline:
+  add a password on the register form and the button becomes
+  "Register and Sign Up". Accounts gain a news opt-in flag
+  (users.news_optin). MySQL sites created from v1 need:
+  ALTER TABLE users ADD COLUMN news_optin TINYINT(1) NOT NULL DEFAULT 0;
+- Home: "Panthers, come home!" with Register → Pay steps; event cards
+  show "Location TBD" and no street addresses on public pages; the
+  detail page ends with "<-- All Events" / "Registration Page -->".
+- Registration: under-18 guests now require at least one adult on the
+  same event; logged-in alumni see Paid / Payment Pending badges per
+  event. The confirmation is a two-step "1. Register / 2. Pay with
+  Venmo" view: amber order callout, the committee Venmo handle
+  (@ncates360 by default) with QR image (assets/ncates360_QR.png),
+  a device-aware "Download Venmo" link, the payment note prefilled
+  with the order number, and a clear saved state after payment info
+  is submitted (the same fix applies on My Orders).
+- Past Events and Galleries are now login-only. Past Events is seeded
+  with the real 2023 reunion events. Galleries read albums from
+  subfolders of assets/gallery/ (see assets/gallery/README.txt).
+- Footer: "E. O. Smith Reunion Committee © {year}" with Accessibility
+  and Privacy Policy pages.
+- Local SQLite note: delete data/eos.sqlite and restart to re-seed
+  after schema/seed changes (the news_optin column is added
+  automatically to older databases; new seed events are not).

@@ -19,14 +19,13 @@ require __DIR__ . '/inc/header.php';
 <h1 class="page"><?= e($ev['title']) ?></h1>
 <?php if ($isPast): ?><div class="notice">This event has already taken place.</div><?php endif; ?>
 <div class="order-box">
-  <p><strong>When:</strong> <?= e(fmt_date($ev['event_date'])) ?>, <?= e(fmt_time($ev['start_time'])) ?> – <?= e(fmt_time($ev['end_time'])) ?></p>
-  <p><strong>Where:</strong> <?= e($ev['venue_name']) ?><br><?= e($ev['venue_address']) ?></p>
+  <p><strong>When:</strong> <?= e(when_line($ev)) ?></p>
+  <p><strong>Where:</strong> <?= e(venue_display($ev)) ?></p>
   <p><strong>Price:</strong> <?= money((int) $ev['price_cents']) ?> per adult · <span class="free-note">under 18 free</span></p>
   <?php if (!empty($ev['description'])): ?><p><?= nl2br(e($ev['description'])) ?></p><?php endif; ?>
 </div>
-<?php if (!$isPast): ?>
-  <p><a class="btn" href="register.php?event=<?= (int) $ev['id'] ?>">Register for this event</a>
-     <a class="btn btn-gold" href="register.php">Register for multiple events</a></p>
-<?php endif; ?>
-<p><a href="index.php">← All events</a></p>
+<div class="detail-nav">
+  <a href="index.php">&lt;-- All Events</a>
+  <?php if (!$isPast): ?><a href="register.php">Registration Page --&gt;</a><?php endif; ?>
+</div>
 <?php require __DIR__ . '/inc/footer.php'; ?>

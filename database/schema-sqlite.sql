@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     verify_token  TEXT,
     is_verified   INTEGER NOT NULL DEFAULT 0,
+    news_optin    INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -23,8 +24,8 @@ CREATE TABLE IF NOT EXISTS events (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     title         TEXT NOT NULL,
     event_date    TEXT NOT NULL,             -- YYYY-MM-DD
-    start_time    TEXT NOT NULL,             -- HH:MM
-    end_time      TEXT NOT NULL,
+    start_time    TEXT,                      -- HH:MM, NULL when no set time
+    end_time      TEXT,
     price_cents   INTEGER NOT NULL DEFAULT 0,
     venue_name    TEXT NOT NULL DEFAULT 'TBD',
     venue_address TEXT NOT NULL DEFAULT '',
@@ -95,4 +96,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
 INSERT OR IGNORE INTO events (id, title, event_date, start_time, end_time, price_cents, venue_name, venue_address, description) VALUES
   (1, 'Friday Evening Event', '2027-06-04', '18:00', '23:00', 3500, 'TBD', '1235 Storrs Road, Mansfield, CT 06268', ''),
   (2, 'Saturday Event',       '2027-06-05', '10:00', '18:00', 4500, 'TBD', '1235 Storrs Road, Mansfield, CT 06268', ''),
-  (3, 'Sunday Brunch',        '2027-06-06', '10:00', '12:00', 3500, 'TBD', '1235 Storrs Road, Mansfield, CT 06268', '');
+  (3, 'Sunday Brunch',        '2027-06-06', '10:00', '12:00', 3500, 'TBD', '1235 Storrs Road, Mansfield, CT 06268', ''),
+  -- Past events (2023 reunion) — shown on the Past Events page only.
+  (4, 'Friday Evening Cocktails',      '2023-07-14', '18:00', '22:00', 2000, 'Hilltop Restaurant', '', '6pm - 10pm. There will be light appetizers and a cash bar.'),
+  (5, 'Saturday Reunion at Holiday Hill', '2023-07-15', '14:00', '20:00', 3000, 'Holiday Hill', '', '2pm - 8pm. Includes dinner and desserts, and will also have a cash bar. No charge for children 12 and under.'),
+  (6, 'Sunday Mimosa Brunch',          '2023-07-16', NULL, NULL, 2500, 'Hilltop Restaurant', '', 'This happens back at Hilltop. (If you opt for a different eatery, no need to register here!)');

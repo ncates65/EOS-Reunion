@@ -20,7 +20,7 @@ function config(): array
         'mysql_name'   => '',
         'mysql_user'   => '',
         'mysql_pass'   => '',
-        'venmo_handle' => '', // organizer's Venmo handle, shown at checkout
+        'venmo_handle' => '@ncates360', // committee Venmo handle, shown at checkout
         'site_email'   => 'info@eos-reunion.org',
     ];
     if (is_file($file)) {
@@ -62,6 +62,11 @@ function db(): PDO
             $sql = file_get_contents(dirname(__DIR__) . '/database/schema-sqlite.sql');
             $pdo->exec($sql);
         }
+        // Lightweight migration for older local DBs: users.news_optin (v2).
+        $cols = $pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        if ($cols && !in_array('news_optin', $cols, true)) {
+            $pdo->exec('ALTER TABLE users ADD COLUMN news_optin INTEGER NOT NULL DEFAULT 0');
+        }
     }
     return $pdo;
 }
@@ -82,9 +87,91 @@ function fmt_date(string $date): string
     return date('l, F j, Y', strtotime($date));
 }
 
-function fmt_time(string $time): string
+function fmt_time(?string $time): string
 {
+    if ($time === null || trim($time) === '') {
+        return '';
+    }
     return date('g:i A', strtotime($time));
+}
+
+// Public pages never print a street address, and an unset venue reads
+// "Location TBD".
+function venue_display(array $ev): string
+{
+    $v = trim((string) ($ev['venue_name'] ?? ''));
+    if ($v === '' || strcasecmp($v, 'TBD') === 0) {
+        return 'Location TBD';
+    }
+    return $v;
+}
+
+// "When" line for cards/details; omits times that were never set.
+function when_line(array $ev): string
+{
+    $line = fmt_date($ev['event_date']);
+    $t1 = fmt_time($ev['start_time'] ?? null);
+    $t2 = fmt_time($ev['end_time'] ?? null);
+    if ($t1 !== '' && $t2 !== '') {
+        $line .= ' · ' . $t1 . ' – ' . $t2;
+    } elseif ($t1 !== '') {
+        $line .= ' · ' . $t1;
+    }
+    return $line;
+}
+
+// Per-event payment badges for a logged-in alumnus, keyed by event id:
+// 'Paid' when a Confirmed payment covers the event, 'Payment Pending'
+// when a Pending one does. Confirmed wins over Pending.
+function event_badges_for_email(string $email): array
+{
+    $stmt = db()->prepare(
+        'SELECT ol.event_id, p.status
+         FROM orders o
+         JOIN order_lines ol ON ol.order_id = o.id
+         JOIN payments p ON p.order_id = o.id
+         WHERE o.email = ? AND p.status IN (\'Pending\', \'Confirmed\')'
+    );
+    $stmt->execute([$email]);
+    $badges = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $eid = (int) $row['event_id'];
+        if ($row['status'] === 'Confirmed') {
+            $badges[$eid] = 'Paid';
+        } elseif (!isset($badges[$eid])) {
+            $badges[$eid] = 'Payment Pending';
+        }
+    }
+    return $badges;
+}
+
+// Shared account creation (login page, sign-up endpoint, registration).
+// Returns [true, userId] or [false, errorMessage].
+function create_user_account(string $name, string $email, string $pass, bool $newsOptin): array
+{
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return [false, 'Please enter your name and a valid email.'];
+    }
+    if (strlen($pass) < 8) {
+        return [false, 'Please choose a password of at least 8 characters.'];
+    }
+    $stmt = db()->prepare('SELECT id FROM users WHERE email = ?');
+    $stmt->execute([$email]);
+    if ($stmt->fetch()) {
+        return [false, 'An account with that email already exists — please log in instead.'];
+    }
+    // Email verification: a token is generated and stored, but mail is
+    // NOT configured on this site yet (see README "what's not live"),
+    // so accounts are activated immediately.
+    // TODO: when SMTP is configured, email the verification link and
+    // set is_verified only after the link is clicked.
+    $ins = db()->prepare(
+        'INSERT INTO users (name, email, password_hash, verify_token, is_verified, news_optin)
+         VALUES (?, ?, ?, ?, 1, ?)'
+    );
+    $ins->execute([$name, $email, password_hash($pass, PASSWORD_DEFAULT),
+                   bin2hex(random_bytes(16)), $newsOptin ? 1 : 0]);
+    return [true, (int) db()->lastInsertId()];
 }
 
 // ---------------------------------------------------------------- session / CSRF
