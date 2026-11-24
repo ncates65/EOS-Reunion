@@ -6,7 +6,7 @@
       <p><a href="<?= e($base ?? '') ?>accessibility.php">Accessibility</a> ·
          <a href="<?= e($base ?? '') ?>privacy.php">Privacy Policy</a></p>
     </div>
-    <p class="footer-credit">Web Design © <?= date('Y') ?> Nick Cates</p>
+    <p class="footer-credit">Web Design by Nick Cates</p>
   </div>
 </footer>
 <script src="<?= e($base ?? '') ?>assets/app.js"></script>
