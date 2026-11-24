@@ -1,1 +1,33 @@
+name: Validate and Deploy EOS-Reunion to Hostinger
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Lint PHP files
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Deploy site to Hostinger public_html
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          switches: -avz --delete --exclude='.git/' --exclude='.github/' --exclude='.gitignore' --exclude='/README.md' --exclude='/config.sample.php' --exclude='/database/' --exclude='/data/*.sqlite*' --exclude='/config.php' --exclude='.env' --exclude='/.htaccess' --exclude='/.well-known/' --exclude='/cgi-bin/' --filter='P_/assets/gallery/***'
+          path: ./
+          remote_path: ${{ secrets.DEPLOY_PATH }}/
+          remote_host: ${{ secrets.HOSTINGER_HOST }}
+          remote_port: 65002
+          remote_user: ${{ secrets.HOSTINGER_USER }}
+          remote_key: ${{ secrets.HOSTINGER_SSH_KEY }
