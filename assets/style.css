@@ -105,6 +105,13 @@ th { background: var(--gold-light); }
 .inline-form select { width: auto; }
 
 .site-footer { border-top: 3px solid var(--gold); margin-top: 40px; padding: 20px 0 32px; color: var(--muted); font-size: .92rem; }
+.footer-in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 24px; }
+.footer-in p { margin: 4px 0; }
+.footer-credit { margin-left: auto; text-align: right; }
+@media (max-width: 600px) {
+  .footer-in { flex-direction: column; }
+  .footer-credit { margin-left: 0; text-align: left; }
+}
 h1.page { color: var(--maroon-dark); }
 
 /* v2 additions */
